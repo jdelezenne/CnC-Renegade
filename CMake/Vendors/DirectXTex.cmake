@@ -1,7 +1,8 @@
 include(FetchContent)
-if(NOT WIN32)
-    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../DirectXMath" "${CMAKE_CURRENT_BINARY_DIR}/DirectXMath")
-    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../DirectXHeaders" "${CMAKE_CURRENT_BINARY_DIR}/DirectXHeaders")
+
+if(REN_PLATFORM STREQUAL "Linux")
+    include(CMake/Vendors/DirectXMath.cmake)
+    include(CMake/Vendors/DirectXHeaders.cmake)
 endif()
 set(BUILD_TOOLS OFF)
 set(BUILD_SAMPLE OFF)

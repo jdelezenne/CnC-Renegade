@@ -21,12 +21,17 @@
     {
       "name": "windows-msvc-x86",
       "displayName": "Windows (MSVC x86)",
-      "inherits": "windows-msvc-x64",
+      "generator": "Visual Studio 18 2026",
       "architecture": "Win32",
-      "binaryDir": "${sourceDir}/Build/Windows-MSVC-x86"
+      "binaryDir": "${sourceDir}/Build/Windows-MSVC-x86",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
     },
     {
-      "name": "windows-clang",
+      "name": "windows-clang-x64",
       "displayName": "Windows (Clang x64)",
       "generator": "Ninja Multi-Config",
       "architecture": {
@@ -49,14 +54,38 @@
       }
     },
     {
-      "name": "linux-clang",
+      "name": "windows-clang-x86",
+      "displayName": "Windows (Clang x86)",
+      "generator": "Ninja Multi-Config",
+      "architecture": {
+        "value": "x86",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "host=x64",
+        "strategy": "external"
+      },
+      "binaryDir": "${sourceDir}/Build/Windows-Clang-x86",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_C_COMPILER_TARGET": "i686-pc-windows-msvc",
+        "CMAKE_CXX_COMPILER_TARGET": "i686-pc-windows-msvc"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux-clang-x64",
       "displayName": "Linux (Clang x64)",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/Build/Linux-Clang-x64",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "REN_ENABLE_GAMESPY": "OFF"
+        "CMAKE_CXX_COMPILER": "clang++"
       },
       "condition": {
         "type": "equals",
@@ -107,8 +136,8 @@
       }
     },
     {
-      "name": "windows-clang-debug",
-      "configurePreset": "windows-clang",
+      "name": "windows-clang-x64-debug",
+      "configurePreset": "windows-clang-x64",
       "configuration": "Debug",
       "condition": {
         "type": "equals",
@@ -117,8 +146,8 @@
       }
     },
     {
-      "name": "windows-clang-release",
-      "configurePreset": "windows-clang",
+      "name": "windows-clang-x64-release",
+      "configurePreset": "windows-clang-x64",
       "configuration": "Release",
       "condition": {
         "type": "equals",
@@ -127,8 +156,28 @@
       }
     },
     {
-      "name": "linux-clang-debug",
-      "configurePreset": "linux-clang",
+      "name": "windows-clang-x86-debug",
+      "configurePreset": "windows-clang-x86",
+      "configuration": "Debug",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "windows-clang-x86-release",
+      "configurePreset": "windows-clang-x86",
+      "configuration": "Release",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux-clang-x64-debug",
+      "configurePreset": "linux-clang-x64",
       "configuration": "Debug",
       "condition": {
         "type": "equals",
@@ -137,8 +186,8 @@
       }
     },
     {
-      "name": "linux-clang-release",
-      "configurePreset": "linux-clang",
+      "name": "linux-clang-x64-release",
+      "configurePreset": "linux-clang-x64",
       "configuration": "Release",
       "condition": {
         "type": "equals",

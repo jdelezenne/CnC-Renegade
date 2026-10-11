@@ -1,4 +1,5 @@
 include(FetchContent)
+
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(DXHEADERS_INSTALL ON)
 FetchContent_Declare(directx-headers

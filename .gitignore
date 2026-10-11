@@ -1,4 +1,5 @@
 /Build/
 /Binaries/
+/Vendors/DirectX8/
 
 /CMakeUserPresets.json

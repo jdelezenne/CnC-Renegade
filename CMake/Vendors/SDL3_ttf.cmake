@@ -1,4 +1,5 @@
 include(FetchContent)
+
 set(BUILD_SHARED_LIBS OFF)
 set(SDLTTF_VENDORED ON)
 set(SDLTTF_SAMPLES OFF)

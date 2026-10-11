@@ -1,4 +1,5 @@
 include(FetchContent)
+
 set(BUILD_SHARED_LIBS OFF)
 set(SDLIMAGE_VENDORED OFF)
 set(SDLIMAGE_BACKEND_STB ON)

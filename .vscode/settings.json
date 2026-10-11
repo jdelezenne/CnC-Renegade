@@ -1,8 +1,16 @@
 {
-  "renegade.gameDirectory": "D:\\EA Games\\Renegade",
   "cmake.buildBeforeRun": true,
-  "cmake.useCMakePresets": "always",
   "cmake.configureEnvironment": {
     "PATH": "D:/sdk/LLVM23/bin;${env:PATH}"
-  }
+  },
+  "cmake.useCMakePresets": "always",
+  "files.exclude": {
+    "**/Build": true,
+    "**/Binaries": true
+  },
+  "search.exclude": {
+    "**/Build": true,
+    "**/Binaries": true
+  },
+  "renegade.gameDirectory": "D:\\EA Games\\Renegade",
 }

@@ -82,20 +82,7 @@ set(REN_wwlib_SOURCES
     "${PROJECT_SOURCE_DIR}/Code/wwlib/xsurface.cpp"
 )
 
-if(WIN32)
-    list(APPEND REN_wwlib_SOURCES
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/Thread.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/CPUClock.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/ResourceFile.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/Globals.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/WindowsMessages.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/Random.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/Executable.cpp")
-else()
-    list(APPEND REN_wwlib_SOURCES
-        "${PROJECT_SOURCE_DIR}/Platform/POSIX/Thread.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Linux/Random.cpp")
-endif()
+list(APPEND REN_wwlib_SOURCES ${REN_WWLIB_PLATFORM_SOURCES})
 
 set(REN_wwmath_SOURCES
     "${PROJECT_SOURCE_DIR}/Code/WWMath/aabox.cpp"
@@ -873,46 +860,30 @@ set(REN_renegade_SOURCES
     "${PROJECT_SOURCE_DIR}/Code/Commando/modpackagemgr.cpp"
 )
 
-if(REN_ENABLE_GAMESPY)
-    list(APPEND REN_renegade_SOURCES "${PROJECT_SOURCE_DIR}/Code/Commando/GameSpy_QnR.cpp")
-else()
-    list(APPEND REN_renegade_SOURCES "${PROJECT_SOURCE_DIR}/CMake/Stubs/GameSpyDisabled.cpp")
-endif()
+list(APPEND REN_renegade_SOURCES "${PROJECT_SOURCE_DIR}/Code/Commando/GameSpy_QnR.cpp")
 
 list(APPEND REN_wwnet_SOURCES "${PROJECT_SOURCE_DIR}/Code/wwnet/netutil.cpp")
 list(APPEND REN_scontrol_SOURCES "${PROJECT_SOURCE_DIR}/Code/SControl/servercontrolsocket.cpp")
 list(APPEND REN_renegade_SOURCES "${PROJECT_SOURCE_DIR}/Code/Commando/natsock.cpp")
 
-if(WIN32)
-    list(APPEND REN_renegade_SOURCES
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/Application.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/Windows/SingleInstance.cpp")
-    list(APPEND REN_wwutil_SOURCES "${PROJECT_SOURCE_DIR}/Platform/Windows/StackDump.cpp")
-    set(REN_bandtest_SOURCES "${PROJECT_SOURCE_DIR}/Code/BandTest/BandTest.cpp")
-    list(APPEND REN_renegade_SOURCES
-        "${PROJECT_SOURCE_DIR}/Code/Commando/chat.rc")
-else()
-    list(APPEND REN_renegade_SOURCES
-        "${PROJECT_SOURCE_DIR}/Platform/POSIX/Application.cpp"
-        "${PROJECT_SOURCE_DIR}/Platform/POSIX/SingleInstance.cpp")
-    list(APPEND REN_wwutil_SOURCES "${PROJECT_SOURCE_DIR}/Platform/POSIX/StackDump.cpp")
-    set(REN_bandtest_SOURCES "${PROJECT_SOURCE_DIR}/Platform/Network/Bandwidth.cpp")
-endif()
+list(APPEND REN_renegade_SOURCES ${REN_RENEGADE_PLATFORM_SOURCES})
+list(APPEND REN_wwutil_SOURCES ${REN_WWUTIL_PLATFORM_SOURCES})
+set(REN_bandtest_SOURCES ${REN_BANDTEST_SOURCES})
 
 function(ren_target_settings target)
     if(target STREQUAL "wwdebug")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -923,18 +894,18 @@ function(ren_target_settings target)
     if(target STREQUAL "wwlib")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:REGEX_MALLOC>"
             "$<$<CONFIG:Release>:STDC_HEADERS>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:REGEX_MALLOC>"
             "$<$<CONFIG:Debug>:STDC_HEADERS>"
         )
@@ -950,15 +921,15 @@ function(ren_target_settings target)
             "$<$<CONFIG:Debug>:DIRECTX>"
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -973,18 +944,18 @@ function(ren_target_settings target)
             "$<$<CONFIG:Release>:NDEBUG>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -997,16 +968,16 @@ function(ren_target_settings target)
     if(target STREQUAL "wwbitpack")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1019,14 +990,14 @@ function(ren_target_settings target)
     if(target STREQUAL "wwsaveload")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1039,17 +1010,17 @@ function(ren_target_settings target)
     if(target STREQUAL "wwnet")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:STRICT>"
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1067,16 +1038,16 @@ function(ren_target_settings target)
     if(target STREQUAL "ww3d2")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32_LEAN_AND_MEAN>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1091,14 +1062,14 @@ function(ren_target_settings target)
     if(target STREQUAL "wwphys")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1114,20 +1085,20 @@ function(ren_target_settings target)
     endif()
     if(target STREQUAL "wwaudio")
         target_compile_definitions(${target} PRIVATE
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
             "$<$<CONFIG:Release>:NDEBUG>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:G_CODE_BASE>"
         )
         target_compile_definitions(${target} PRIVATE
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:G_CODE_BASE>"
         )
         target_include_directories(${target} PRIVATE
@@ -1143,17 +1114,17 @@ function(ren_target_settings target)
     if(target STREQUAL "wwtranslatedb")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1167,18 +1138,18 @@ function(ren_target_settings target)
     if(target STREQUAL "wwui")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1195,18 +1166,18 @@ function(ren_target_settings target)
     if(target STREQUAL "combat")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1228,14 +1199,14 @@ function(ren_target_settings target)
     if(target STREQUAL "binkmovie")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"
@@ -1248,14 +1219,14 @@ function(ren_target_settings target)
     endif()
     if(target STREQUAL "scontrol")
         target_compile_definitions(${target} PRIVATE
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:NDEBUG>"
             "$<$<CONFIG:Release>:_MBCS>"
             "$<$<CONFIG:Release>:_LIB>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<CONFIG:Debug>:_MBCS>"
             "$<$<CONFIG:Debug>:_LIB>"
@@ -1270,15 +1241,15 @@ function(ren_target_settings target)
     if(target STREQUAL "scripts")
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:BUILDING_DLL>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:BUILDING_DLL>"
         )
         target_include_directories(${target} PRIVATE
@@ -1288,15 +1259,15 @@ function(ren_target_settings target)
     endif()
     if(target STREQUAL "bandtest")
         target_compile_definitions(${target} PRIVATE
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
             "$<$<CONFIG:Release>:_MBCS>"
         )
         target_compile_definitions(${target} PRIVATE
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
             "$<$<CONFIG:Debug>:_DEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
             "$<$<CONFIG:Debug>:_MBCS>"
         )
         target_include_directories(${target} PRIVATE
@@ -1308,15 +1279,15 @@ function(ren_target_settings target)
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Debug>:_DEBUG>"
             "$<$<AND:$<CONFIG:Debug>,$<BOOL:${REN_ENABLE_WWDEBUG}>>:WWDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:_WINDOWS>"
             "$<$<CONFIG:Debug>:DIRECTX>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Debug>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Debug>>:WIN32>"
         )
         target_compile_definitions(${target} PRIVATE
             "$<$<CONFIG:Release>:NDEBUG>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:_WINDOWS>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:_WINDOWS>"
             "$<$<CONFIG:Release>:DIRECTX>"
-            "$<$<AND:$<BOOL:${WIN32}>,$<CONFIG:Release>>:WIN32>"
+            "$<$<AND:$<BOOL:${REN_PLATFORM_WINDOWS}>,$<CONFIG:Release>>:WIN32>"
         )
         target_include_directories(${target} PRIVATE
             "${PROJECT_SOURCE_DIR}/Code"

@@ -1,4 +1,5 @@
 include(FetchContent)
+
 set(LIBTYPE STATIC)
 set(ALSOFT_UTILS OFF)
 set(ALSOFT_EXAMPLES OFF)
@@ -16,7 +17,10 @@ FetchContent_Declare(OpenALSoft
     URL_HASH SHA256=93ba6f107e8864d0f62555b8031f40bb9710739fb010a98fb341d2d5ef092ed8)
 FetchContent_MakeAvailable(OpenALSoft)
 if(MSVC)
-    set_property(TARGET OpenAL PROPERTY MSVC_RUNTIME_CHECKS "")
+    set_property(
+        TARGET OpenAL
+        PROPERTY MSVC_RUNTIME_CHECKS ""
+    )
     target_compile_options(OpenAL PRIVATE "$<$<CONFIG:Debug>:/O2>" "$<$<CONFIG:Debug>:/Ob2>")
 else()
     target_compile_options(OpenAL PRIVATE "$<$<CONFIG:Debug>:-O2>")

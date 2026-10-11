@@ -728,7 +728,7 @@ struct Device final : Object<IDirect3DDevice8> {
     HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* output) override {if(!output)return D3DERR_INVALIDCALL;*output={Parameters.BackBufferWidth,Parameters.BackBufferHeight,Parameters.FullScreen_RefreshRateInHz,Parameters.BackBufferFormat};return D3D_OK;}
     HRESULT STDMETHODCALLTYPE GetCreationParameters(D3DDEVICE_CREATION_PARAMETERS* output) override {if(!output)return D3DERR_INVALIDCALL;*output=Creation;return D3D_OK;}
     HRESULT STDMETHODCALLTYPE SetCursorProperties(UINT,UINT,IDirect3DSurface8*) override {return Unsupported("SetCursorProperties");}
-    void STDMETHODCALLTYPE SetCursorPosition(int x,int y,DWORD) override {SDL_WarpMouseInWindow(Ctx->Window,static_cast<float>(x),static_cast<float>(y));}
+    void STDMETHODCALLTYPE SetCursorPosition(UINT x,UINT y,DWORD) override {SDL_WarpMouseInWindow(Ctx->Window,static_cast<float>(x),static_cast<float>(y));}
     BOOL STDMETHODCALLTYPE ShowCursor(BOOL show) override {BOOL old=SDL_CursorVisible();if(show)SDL_ShowCursor();else SDL_HideCursor();return old;}
     HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(D3DPRESENT_PARAMETERS*,IDirect3DSwapChain8**) override;
     HRESULT STDMETHODCALLTYPE Reset(D3DPRESENT_PARAMETERS*) override;
